@@ -182,6 +182,7 @@ def sim_activity_list(state:State) -> Page:
 @route
 def practice_explanation(state:State, chosen: bool) -> Page:
     question = state.questions[state.position] 
+    state.position = random.randint(0,7)
     explanation = question.explanation
     if chosen == question.will_work:
         state.score = state.score + 1
