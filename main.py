@@ -5,6 +5,25 @@ import random
 
 activity = ["Li","K","Ba","Ca","Na","Mg","Al","Mn","Zn","Cr","Fe","Cd","Co","Ni","Sn","Pb","H2","Cu","Ag","Hg","Pt","Au"]
 
+set_website_style("sakura")
+
+add_website_css("""
+.notice {
+    border: 2px solid lawngreen;
+    padding: 12px;
+    margin: 8px 0;
+}
+""")
+
+add_website_css("""
+button {
+    background-color: palegreen;
+    color: forestgreen;
+    border: 2px solid forestgreen;
+    padding: 8px 16px;
+}
+""")
+
 def get_reactant_number(reactant: str) -> int:
     if reactant not in activity:
         return -1
@@ -27,34 +46,12 @@ def reaction_works(reactant1: str, reactant2: str) -> int:
         return 1
     else:
         return 0                
-                    
-        
     
-assert_equal(reaction_works("Li","Al"), True)
-assert_equal(reaction_works("Al","Li"), False)
-assert_equal(reaction_works("Ni","Na"), False)
-assert_equal(reaction_works("Sn","Sn"), False)
-assert_equal(reaction_works("Je","Sn"), None)
-
-set_website_style("sakura")
-
-add_website_css("""
-.notice {
-    border: 2px solid lawngreen;
-    padding: 12px;
-    margin: 8px 0;
-}
-""")
-
-add_website_css("""
-button {
-    background-color: palegreen;
-    color: forestgreen;
-    border: 2px solid forestgreen;
-    padding: 8px 16px;
-}
-""")
-
+assert_equal(reaction_works("Li","Al"), 1)
+assert_equal(reaction_works("Al","Li"), 0)
+assert_equal(reaction_works("Ni","Na"), 0)
+assert_equal(reaction_works("Sn","Sn"), 0)
+assert_equal(reaction_works("Je","Sn"), -1)
                 
 @dataclass
 class Question:
@@ -205,3 +202,28 @@ def practice_explanation(state:State, chosen: bool) -> Page:
         ])
 
 start_server(State("", "", "","","",0, QUESTIONS, 0))
+
+# assert_equal tests below
+
+#index
+test_state = State("", "", "", "", "", 0, QUESTIONS, 0)
+result = index(test_state)
+assert_equal(result.state, test_state)
+
+#practice_explanation
+result = practice_explanation(test_state, True)
+assert_equal(result.state.score, 1)
+
+#simulation
+result = simulation(test_state)
+assert_equal(result.state, test_state)
+assert_equal(result.content[0], Header("Guided Practice!"))
+
+#react
+result = react(test_state, "Na", "Cu", "SO4")
+
+assert_equal(result.state.reactant1, "Na")
+assert_equal(result.state.reactant2, "Cu")
+assert_equal(result.state.anion, "SO4")
+assert_equal(result.state.status, "Reaction will happen! Explanation here!")
+assert_equal(result.state.products, "NaSO4 + Cu")
