@@ -3,9 +3,6 @@ from bakery import assert_equal
 from dataclasses import dataclass
 import random
 
-from bakery import assert_equal
-import random
-
 activity = ["Li","K","Ba","Ca","Na","Mg","Al","Mn","Zn","Cr","Fe","Cd","Co","Ni","Sn","Pb","H2","Cu","Ag","Hg","Pt","Au"]
 
 def get_reactant_number(reactant: str) -> int:
@@ -39,12 +36,33 @@ assert_equal(reaction_works("Ni","Na"), False)
 assert_equal(reaction_works("Sn","Sn"), False)
 assert_equal(reaction_works("Je","Sn"), None)
 
+set_website_style("sakura")
+
+add_website_css("""
+.notice {
+    border: 2px solid lawngreen;
+    padding: 12px;
+    margin: 8px 0;
+}
+""")
+
+add_website_css("""
+button {
+    background-color: palegreen;
+    color: forestgreen;
+    border: 2px solid forestgreen;
+    padding: 8px 16px;
+}
+""")
+
+                
 @dataclass
 class Question:
     reactant1 : str
     reactant2: str
     expected_products : str
     will_work : bool
+    explanation : str
 
 @dataclass
 class State:
@@ -58,10 +76,14 @@ class State:
     position : int
     
 QUESTIONS = [
-    Question("Fe(s)","CuSO4(aq)","FeSO4(aq) + Cu(s)",True),
-    Question("Cu(s)","HCl(aq)","No reaction",False),
-    Question("2Na(s)","2H2O(l)","2NaOH(aq) + H2(g)",True),
-    Question("Ag(s)","ZnSO4(aq)","No reaction",False)
+    Question("Fe(s)","CuSO4(aq)","FeSO4(aq) + Cu(s)",True, "Iron is higher on the activity series than Copper."),
+    Question("Cu(s)","HCl(aq)","No reaction",False, "Copper is lower on the activity series than hydrogen!"),
+    Question("2Na(s)","2H2O(l)","2NaOH(aq) + H2(g)",True, "Sodium is higher on the activity series than hydrogen!"),
+    Question("Ag(s)","ZnSO4(aq)","No reaction",False, "Silver is lower on the activity series than Zinc!"),
+    Question("2Al(s)","Fe2O3(s)","Al2O3(s) + 2Fe(l)",True, "Aluminium is higher on the activity series than Iron!"),
+    Question("Cl2(g)","2KBr(aq)","2KCl(aq) + Br2(l)",True, "Chlorine sits higher in Group 17 than Bromine!"),
+    Question("Au(s)","HNO3(aq)","No Reaction",False, "Gold is below hydrogen on the activity series!"),
+    Question("Fe(s)","ZnSO4(aq)","No Reaction",False, "Iron is lower on the activity series than Zinc!")
     ]
 
 @route
@@ -71,16 +93,17 @@ def index(state:State) -> Page:
         "Choose guided simulation or practice mode (for the experts)!",
         "\n",
         Button("Guided Practice","simulation"),
-        Button("Practice Mode (Doesn't work)","practice_page")
+        Button("Practice Mode","practice_page")
         ])
 
 @route
 def simulation(state:State) -> Page:
     return Page(state, [
         Header("Guided Practice!"),
-        "Instructions: Input two reactants into the textboxes below!",
-        "Do NOT put charges.",
-        "Second reactant should be one with charges.",
+        "Instructions: Input two reactants in the boxes below. The first box should be in its' solid state, while the second box (after the +) is in its' liquid/aqueous state.",
+        "The third box (after the second) should contain its' attachment (Ex. OH, SO4, etc). Do NOT input charges (Ex. -2, +1), and make sure everything spelled correctly!",
+        "\n",
+        bold("Do not add coefficients/balance the reactants! The simulation will not work."),
         TextBox("first_reactant",state.reactant1),
         "+",
         TextBox("second_reactant",state.reactant2),
@@ -114,16 +137,17 @@ def react(state:State,first_reactant: str, second_reactant: str, attachment: str
 
 @route
 def practice_page(state:State) -> Page:
-    state.position = random.randint(0,3) #right boundary will change
     question = state.questions[state.position]
     return Page(state, [
         Header("Practice mode!"),
         "Instructions: Two reactants will appear below. See if they react or not!",
         "\n",
         "Score:",
-        state.score,
+        state.score, 
         "\n",
         question.reactant1, " + ", question.reactant2,
+        Button("Skip!","skip"),
+        "\n",
         Button("Will react","practice_explanation", Argument("chosen",True)),
         Button("Will not react","practice_explanation",Argument("chosen",False)),
         Button("Check Series","activity_list"),
@@ -131,38 +155,53 @@ def practice_page(state:State) -> Page:
         ])
 
 @route
+def skip(state:State) -> Page:
+    state.position = random.randint(0,7)
+    return practice_page(state)
+    
+
+@route
 def activity_list(state:State) -> Page:
+    position = state.position
     return Page(state, [
         "The following oxidation list is as followed:",
-        "Li, ","K, ","Ba, ","Ca, ","Na, ","Mg, ","Al, ","Mn, ","Zn, ","Cr, ","Fe, ","Cd, ","Co, ","Ni, ","Sn, ","Pb, ","H2, ","Cu, ","Ag, ","Hg, ","Pt, ","Au",
+        Div("Li, K, Ba, Ca, Na, Mg, Al, Mn, Zn, Cr, Fe, Cd, Co, Ni, Sn, Pb, H2, Cu, Ag, Hg, Pt, Au", classes="notice"),
         "\n",
-        Button("Go Back","practice_page")
+        Button("Go Back","practice_page"),
         ])
 
 @route
 def sim_activity_list(state:State) -> Page:
     return Page(state, [
         "The following oxidation list is as followed:",
-        "Li, ","K, ","Ba, ","Ca, ","Na, ","Mg, ","Al, ","Mn, ","Zn, ","Cr, ","Fe, ","Cd, ","Co, ","Ni, ","Sn, ","Pb, ","H2, ","Cu, ","Ag, ","Hg, ","Pt, ","Au",
+        Div("Li, K, Ba, Ca, Na, Mg, Al, Mn, Zn, Cr, Fe, Cd, Co, Ni, Sn, Pb, H2, Cu, Ag, Hg, Pt, Au", classes="notice"),
         "\n",
-        Button("Go Back","simulation")
+        "The periodic table and common polytomic ions are also included! Try experimenting!",
+        Button("Go Back","practice_page"),
+        Image("periodic_table.webp"),
+        Image("polytomic_ions.png")
         ])
 
 @route
 def practice_explanation(state:State, chosen: bool) -> Page:
-    question = state.questions[state.position]
-    state.position = random.randint(0,3) #right boundary will change
+    question = state.questions[state.position] 
+    explanation = question.explanation
     if chosen == question.will_work:
         state.score = state.score + 1
         message = "That's correct!"
+        incorrect = ""
     else:
         message = "Incorrect!"
+        incorrect = "Check the activity series again!"
     return Page(state, [
         Header(message),
         "The expected products are", question.expected_products,
         "\n",
-        "Check the activity series!",
-        Button("Go Back","practice_page")
+        explanation,
+        "\n",
+        incorrect, "\n",
+        Button("Try Again","practice_page"),
+        Button("Return to Menu","index")
         ])
 
 start_server(State("", "", "","","",0, QUESTIONS, 0))
