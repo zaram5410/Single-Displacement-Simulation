@@ -86,7 +86,7 @@ QUESTIONS = [
 @route
 def index(state:State) -> Page:
     return Page(state, [
-        Header("Reaction Simulator!"),
+        Header("Single Displacement Redox Reaction Simulator!"),
         "Choose guided simulation or practice mode (for the experts)!",
         "\n",
         Button("Guided Practice","simulation"),
@@ -125,10 +125,10 @@ def react(state:State,first_reactant: str, second_reactant: str, attachment: str
     if works == -1:
         state.status = "ERROR. Reactant(s) not in activity series. Please be sure reactants are spelled correctly."
     elif works == 1:
-        state.status = "Reaction will happen! Explanation here!"
+        state.status = "Reaction will happen!"
         state.products = state.reactant1 + state.anion + " + " + state.reactant2
     elif works == 0:
-        state.status = "Reaction will not happen! Explanation here!"
+        state.status = "Reaction will not happen!"
         state.products = state.reactant1 + " + " + state.reactant2 + state.anion
     return simulation(state)
 
