@@ -174,7 +174,7 @@ def sim_activity_list(state:State) -> Page:
         Div("Li, K, Ba, Ca, Na, Mg, Al, Mn, Zn, Cr, Fe, Cd, Co, Ni, Sn, Pb, H2, Cu, Ag, Hg, Pt, Au", classes="notice"),
         "\n",
         "The periodic table and common polytomic ions are also included! Try experimenting!",
-        Button("Go Back","practice_page"),
+        Button("Go Back","simulation"),
         Image("periodic_table.webp"),
         Image("polytomic_ions.png")
         ])
