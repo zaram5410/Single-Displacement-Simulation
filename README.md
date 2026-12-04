@@ -1,2 +1,3 @@
-# drafter-deployment-template-v1
-Download both the main function and the helper functions. Both are needed to run the project.
+# Instructions!
+If you don't know how the website works, watch this video!
+https://drive.google.com/file/d/1x_Q5tK_d3RlNpbOmaoNxVwr_kRiSbnNe/view?usp=sharing
